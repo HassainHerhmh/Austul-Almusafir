@@ -32,11 +32,11 @@ export function branchOwnedWhere(user: AuthUser) {
   return { branchId: '__none__' }
 }
 
-/** وجهات/تأشيرات للعرض في المكاتب + الفرع */
+/** وجهات/تأشيرات للعرض في المكاتب + الفرع — تشمل دليل الوكالة المركزي (branchId null) */
 export async function catalogListWhere(user: AuthUser) {
   if (user.role === 'admin') return {}
   if (user.role === 'branch_admin' && user.branchId) {
-    return { branchId: user.branchId }
+    return { OR: [{ branchId: user.branchId }, { branchId: null }] }
   }
   if (user.officeId) {
     const office = await prisma.office.findUnique({

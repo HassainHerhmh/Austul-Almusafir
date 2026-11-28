@@ -112,6 +112,22 @@ export function tripRoutePoints(trip: Trip): string {
     .join(' ← ')
 }
 
+/** خط السير للعرض: أسماء الوجهات مع fallback لنقطة المحطة */
+export function tripRouteDisplay(
+  trip: Trip,
+  getName: (destinationId: string) => string | undefined,
+): string {
+  const parts = trip.stops.map((s) => {
+    const name = getName(s.destinationId)?.trim()
+    if (name) return name
+    const pt = s.point?.trim()
+    if (pt) return pt
+    return ''
+  })
+  const line = parts.filter(Boolean).join(' ← ')
+  return line || tripRoutePoints(trip)
+}
+
 export function tripNumberLabel(trip: Pick<Trip, 'tripNumber'>): string | null {
   if (trip.tripNumber == null || trip.tripNumber <= 0) return null
   return String(trip.tripNumber)

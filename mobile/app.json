@@ -8,13 +8,14 @@
     "userInterfaceStyle": "light",
     "scheme": "austul-track",
     "ios": {
+      "bundleIdentifier": "com.ostool.almosafer.driver",
+      "buildNumber": "1",
       "supportsTablet": false,
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "نحتاج موقعك لإرسال تتبع الباص للمنصة",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "نحتاج الموقع في الخلفية أثناء الرحلة",
         "UIBackgroundModes": ["location"]
-      },
-      "bundleIdentifier": "com.ostool.almosafer.driver"
+      }
     },
     "android": {
       "package": "com.ostool.almosafer.driver",

@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "build:android": "tsc -b && vite build --base ./ && npx cap sync android",
+    "build:ios": "tsc -b && vite build --base ./ && npx cap sync ios",
     "open:android": "npx cap open android",
     "apk:debug": "npm run build:android && npm run apk:debug:only",
     "apk:debug:only": "cd android && gradlew.bat assembleDebug"
@@ -17,6 +18,7 @@
     "@capacitor/app": "^8.1.1",
     "@capacitor/browser": "^8.0.4",
     "@capacitor/core": "^8.4.2",
+    "@capacitor/ios": "^8.6.3",
     "@capacitor/splash-screen": "^8.0.2",
     "@capacitor/status-bar": "^8.0.3",
     "leaflet": "^1.9.4",

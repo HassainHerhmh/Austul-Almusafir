@@ -43,7 +43,7 @@ import type {
   VisaType,
   Voucher,
 } from '../types'
-import { normalizeTrip } from '../utils/trip'
+import { normalizeTrip, tripRouteDisplay } from '../utils/trip'
 
 interface AppContextValue {
   state: AppState
@@ -597,9 +597,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }
 
   const getTripLabel = (trip: Trip) => {
-    const stops = trip.stops?.length ? trip.stops : []
-    if (!stops.length) return '—'
-    return stops.map((s) => getDestination(s.destinationId)?.name ?? '?').join(' ← ')
+    const line = tripRouteDisplay(trip, (id) => getDestination(id)?.name)
+    return line || '—'
   }
 
   const localTripSeats = (tripId: string) => {

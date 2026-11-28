@@ -1,7 +1,9 @@
 # أسطول المسافر — تطبيق الحجوزات (Capacitor iOS)
 # المستودع: github.com/HassainHerhmh/Austul-Almusafir
 # Bundle ID: com.ostool.almosafer.platform  (نفس Android)
-# Teams → Integrations: App Store Connect API + Developer Portal (اسم التكامل = app_store_connect أدناه)
+# Teams → Integrations → App Store Connect API:
+#   سمّ التكامل بالضبط: ostool_asc  (Issuer + Key ID + ملف .p8)
+#   وفعّّل Apple Developer Portal لنفس الربط
 
 workflows:
   ostool-platform-ios:
@@ -74,9 +76,6 @@ workflows:
     integrations:
       app_store_connect: codemagic
     environment:
-      ios_signing:
-        distribution_type: ad_hoc
-        bundle_identifier: com.ostool.almosafer.platform
       vars:
         BUNDLE_ID: com.ostool.almosafer.platform
         XCODE_PROJECT: ios/App/App.xcodeproj

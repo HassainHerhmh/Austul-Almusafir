@@ -55,10 +55,6 @@ workflows:
           xcode-project build-ipa \
             --project "$CM_BUILD_DIR/$XCODE_PROJECT" \
             --scheme "$XCODE_SCHEME"
-      - name: Upload to TestFlight
-        script: |
-          app-store-connect publish \
-            --path "$CM_BUILD_DIR/build/ios/ipa"/*.ipa
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log

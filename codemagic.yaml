@@ -1,26 +1,28 @@
 # أسطول المسافر — تطبيق الحجوزات (Capacitor iOS)
-# المستودع: github.com/HassainHerhmh/Austul-Almusafir
-# Bundle ID: com.ostool.almosafer.platform  (نفس Android)
-# Teams → Integrations → App Store Connect API:
-#   سمّ التكامل بالضبط: ostool_asc  (Issuer + Key ID + ملف .p8)
-#   وفعّّل Apple Developer Portal لنفس الربط
+# Bundle ID: com.ostool.almosafer.platform
+#
+# ■ حساب Codemagic «Personal» (ليس Teams):
+#   Applications → Austul-Almusafir → إعدادات التطبيق (⚙) → Environment variables
+#   أنشئ مجموعة: ostool_apple  (Secret) وفيه:
+#     APP_STORE_CONNECT_ISSUER_ID
+#     APP_STORE_CONNECT_KEY_IDENTIFIER
+#     APP_STORE_CONNECT_PRIVATE_KEY  ← محتوى ملف .p8 كاملاً
+#
+# ■ Issuer ID / Key ID من App Store Connect → Users and Access → Integrations → Team Keys
 
 workflows:
   ostool-platform-ios:
     name: أسطول المسافر — iOS (App Store / TestFlight)
     max_build_duration: 120
     instance_type: mac_mini_m2
-    integrations:
-      app_store_connect: codemagic
-    # لا تستخدم ios_signing هنا — يفشل قبل السكربتات إن لم توجد profiles محفوظة
     environment:
+      groups:
+        - ostool_apple
       vars:
         BUNDLE_ID: com.ostool.almosafer.platform
-        # App Store Connect → التطبيق → App Information → Apple ID (أرقام)
         APP_APPLE_ID: 6840408861
         XCODE_PROJECT: ios/App/App.xcodeproj
         XCODE_SCHEME: App
-        # عنوان API الإنتاج (يُبنى داخل الويب داخل التطبيق)
         VITE_API_URL: https://mediumvioletred-dugong-691934.hostingersite.com
       node: 22.13.1
       xcode: latest
@@ -28,7 +30,9 @@ workflows:
       - name: Install npm dependencies
         script: npm ci
       - name: Build web + sync Capacitor iOS
-        script: npm run build:ios
+        script: |
+          export VITE_API_URL="${VITE_API_URL}"
+          npm run build:ios
       - name: Initialize keychain
         script: keychain initialize
       - name: Fetch App Store signing files (create if missing)
@@ -43,18 +47,18 @@ workflows:
           xcode-project use-profiles --project "$CM_BUILD_DIR/$XCODE_PROJECT"
       - name: Increment iOS build number
         script: |
-          if [ "$APP_APPLE_ID" != "0" ]; then
-            cd "$CM_BUILD_DIR/ios/App"
-            LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_APPLE_ID" || echo 0)
-            agvtool new-version -all $(($LATEST + 1))
-          else
-            echo "عيّن APP_APPLE_ID في codemagic.yaml بعد إنشاء التطبيق في App Store Connect"
-          fi
+          cd "$CM_BUILD_DIR/ios/App"
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_APPLE_ID" || echo 0)
+          agvtool new-version -all $(($LATEST + 1))
       - name: Build IPA
         script: |
           xcode-project build-ipa \
             --project "$CM_BUILD_DIR/$XCODE_PROJECT" \
             --scheme "$XCODE_SCHEME"
+      - name: Upload to TestFlight
+        script: |
+          app-store-connect publish \
+            --path "$CM_BUILD_DIR/build/ios/ipa"/*.ipa
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
@@ -65,17 +69,14 @@ workflows:
         notify:
           success: true
           failure: true
-      app_store_connect:
-        auth: integration
-        submit_to_testflight: true
 
   ostool-platform-ios-adhoc:
     name: أسطول المسافر — iOS (اختبار Ad Hoc)
     max_build_duration: 120
     instance_type: mac_mini_m2
-    integrations:
-      app_store_connect: codemagic
     environment:
+      groups:
+        - ostool_apple
       vars:
         BUNDLE_ID: com.ostool.almosafer.platform
         XCODE_PROJECT: ios/App/App.xcodeproj
@@ -87,7 +88,9 @@ workflows:
       - name: Install npm dependencies
         script: npm ci
       - name: Build web + sync Capacitor iOS
-        script: npm run build:ios
+        script: |
+          export VITE_API_URL="${VITE_API_URL}"
+          npm run build:ios
       - name: Initialize keychain
         script: keychain initialize
       - name: Fetch Ad Hoc signing files

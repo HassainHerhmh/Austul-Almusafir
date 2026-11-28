@@ -34,13 +34,29 @@ workflows:
         script: |
           export VITE_API_URL="${VITE_API_URL}"
           npm run build:ios
+      - name: Verify Apple API credentials (group ostool_apple)
+        script: |
+          missing=""
+          [ -z "$APP_STORE_CONNECT_ISSUER_ID" ] && missing="${missing}APP_STORE_CONNECT_ISSUER_ID "
+          [ -z "$APP_STORE_CONNECT_KEY_IDENTIFIER" ] && missing="${missing}APP_STORE_CONNECT_KEY_IDENTIFIER "
+          [ -z "$APP_STORE_CONNECT_PRIVATE_KEY" ] && missing="${missing}APP_STORE_CONNECT_PRIVATE_KEY "
+          if [ -n "$missing" ]; then
+            echo "متغيرات ناقصة — أضفها في إعدادات التطبيق → Environment variables"
+            echo "المجموعة يجب أن تسمى: ostool_apple"
+            echo "الناقص: $missing"
+            exit 1
+          fi
+          echo "Apple API credentials present."
       - name: Initialize keychain
         script: keychain initialize
       - name: Fetch App Store signing files (create if missing)
         script: |
           app-store-connect fetch-signing-files "$BUNDLE_ID" \
             --type IOS_APP_STORE \
-            --create
+            --create \
+            --issuer-id "$APP_STORE_CONNECT_ISSUER_ID" \
+            --key-id "$APP_STORE_CONNECT_KEY_IDENTIFIER" \
+            --private-key "$APP_STORE_CONNECT_PRIVATE_KEY"
       - name: Add signing certificates
         script: keychain add-certificates
       - name: Apply provisioning profiles to Xcode project

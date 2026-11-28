@@ -16,7 +16,7 @@ workflows:
       vars:
         BUNDLE_ID: com.ostool.almosafer.platform
         # App Store Connect → التطبيق → App Information → Apple ID (أرقام)
-        APP_APPLE_ID: 0
+        APP_APPLE_ID: 6840408861
         XCODE_PROJECT: ios/App/App.xcodeproj
         XCODE_SCHEME: App
         # عنوان API الإنتاج (يُبنى داخل الويب داخل التطبيق)

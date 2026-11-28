@@ -28,7 +28,8 @@ workflows:
       xcode: latest
     scripts:
       - name: Install npm dependencies
-        script: npm ci
+        script: |
+          npm ci || npm install
       - name: Build web + sync Capacitor iOS
         script: |
           export VITE_API_URL="${VITE_API_URL}"
@@ -82,7 +83,8 @@ workflows:
       xcode: latest
     scripts:
       - name: Install npm dependencies
-        script: npm ci
+        script: |
+          npm ci || npm install
       - name: Build web + sync Capacitor iOS
         script: |
           export VITE_API_URL="${VITE_API_URL}"

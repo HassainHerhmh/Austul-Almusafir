@@ -28,10 +28,18 @@ workflows:
         script: npm ci
       - name: Build web + sync Capacitor iOS
         script: npm run build:ios
-      - name: Set up code signing
+      - name: Initialize keychain
+        script: keychain initialize
+      - name: Fetch App Store signing files (create if missing)
         script: |
-          cd ios/App
-          xcode-project use-profiles --project "$CM_BUILD_DIR/$XCODE_PROJECT" --warn-only
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --create
+      - name: Add signing certificates
+        script: keychain add-certificates
+      - name: Apply provisioning profiles to Xcode project
+        script: |
+          xcode-project use-profiles --project "$CM_BUILD_DIR/$XCODE_PROJECT"
       - name: Increment iOS build number
         script: |
           if [ "$APP_APPLE_ID" != "0" ]; then
@@ -64,11 +72,14 @@ workflows:
     name: أسطول المسافر — iOS (اختبار Ad Hoc)
     max_build_duration: 120
     instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: codemagic
     environment:
       ios_signing:
         distribution_type: ad_hoc
         bundle_identifier: com.ostool.almosafer.platform
       vars:
+        BUNDLE_ID: com.ostool.almosafer.platform
         XCODE_PROJECT: ios/App/App.xcodeproj
         XCODE_SCHEME: App
         VITE_API_URL: https://mediumvioletred-dugong-691934.hostingersite.com
@@ -79,10 +90,18 @@ workflows:
         script: npm ci
       - name: Build web + sync Capacitor iOS
         script: npm run build:ios
-      - name: Code signing
+      - name: Initialize keychain
+        script: keychain initialize
+      - name: Fetch Ad Hoc signing files
         script: |
-          cd ios/App
-          xcode-project use-profiles --project "$CM_BUILD_DIR/$XCODE_PROJECT" --warn-only
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_ADHOC \
+            --create
+      - name: Add signing certificates
+        script: keychain add-certificates
+      - name: Apply provisioning profiles
+        script: |
+          xcode-project use-profiles --project "$CM_BUILD_DIR/$XCODE_PROJECT"
       - name: Build IPA
         script: |
           xcode-project build-ipa \

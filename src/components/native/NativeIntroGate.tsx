@@ -2,7 +2,7 @@ import { Capacitor } from '@capacitor/core'
 import { useState, type ReactNode } from 'react'
 import { NativeAppIntro } from './NativeAppIntro'
 
-const STORAGE_KEY = 'austul-native-intro-v1'
+const STORAGE_KEY = 'austul-native-intro-v2'
 
 function introDone(): boolean {
   if (!Capacitor.isNativePlatform()) return true

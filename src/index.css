@@ -2573,54 +2573,85 @@ code {
   background: color-mix(in srgb, var(--paper) 92%, transparent);
 }
 
-/* ——— تعريف التطبيق (جوال / Capacitor) ——— */
+/* ——— شاشة تعريف ثابتة (جوال) — الخلفية تتحرك بالسحب ——— */
 .native-intro {
   position: fixed;
   inset: 0;
   z-index: 10000;
-  display: flex;
-  flex-direction: column;
+  overflow: hidden;
+  touch-action: none;
   background: var(--paper, #f9eee1);
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
 }
 
+.native-intro-bg {
+  position: absolute;
+  inset: -18%;
+  background:
+    radial-gradient(ellipse 85% 55% at 18% 22%, color-mix(in srgb, #c9a227 35%, transparent), transparent),
+    radial-gradient(ellipse 70% 50% at 82% 78%, color-mix(in srgb, #0f3d4c 22%, transparent), transparent),
+  linear-gradient(145deg, #f9eee1 0%, #f3e4d0 45%, #e8f0ee 100%);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.native-intro-bg.is-dragging {
+  transition: none;
+}
+
+.native-intro-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background-image: repeating-linear-gradient(
+    -18deg,
+    transparent,
+    transparent 28px,
+    color-mix(in srgb, var(--ink) 6%, transparent) 28px,
+    color-mix(in srgb, var(--ink) 6%, transparent) 29px
+  );
+}
+
+.native-intro-content {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1.25rem 1.75rem;
+  box-sizing: border-box;
+}
+
 .native-intro-skip {
   align-self: flex-end;
-  margin: 0.75rem 1rem 0;
+  margin-top: 0.35rem;
   padding: 0.4rem 0.75rem;
   border: none;
-  background: transparent;
+  background: color-mix(in srgb, var(--paper) 75%, transparent);
   color: var(--muted);
   font-size: 0.95rem;
+  border-radius: var(--radius, 0.5rem);
   cursor: pointer;
 }
 
-.native-intro-track {
+.native-intro-main {
   flex: 1;
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-
-.native-intro-track::-webkit-scrollbar {
-  display: none;
-}
-
-.native-intro-slide {
-  flex: 0 0 100%;
-  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 1rem;
-  padding: 1.5rem 2rem 1rem;
   text-align: center;
-  box-sizing: border-box;
+  padding: 0 0.5rem;
+  pointer-events: none;
+}
+
+.native-intro-main .native-intro-logo-wrap {
+  pointer-events: auto;
 }
 
 .native-intro-logo-wrap {
@@ -2638,13 +2669,13 @@ code {
   display: block;
 }
 
-.native-intro-slide h1 {
+.native-intro-main h1 {
   margin: 0;
   font-size: 1.45rem;
   color: var(--ink);
 }
 
-.native-intro-slide p {
+.native-intro-main p {
   margin: 0;
   max-width: 22rem;
   line-height: 1.65;
@@ -2652,53 +2683,15 @@ code {
   font-size: 1rem;
 }
 
-.native-intro-footer {
-  padding: 0 1.25rem 1.5rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.native-intro-dots {
-  display: flex;
-  gap: 0.45rem;
-}
-
-.native-intro-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  padding: 0;
-  border: none;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ink) 18%, transparent);
-  cursor: pointer;
-  transition: width 0.2s, background 0.2s;
-}
-
-.native-intro-dot.is-active {
-  width: 1.35rem;
-  background: var(--teal, #0f3d4c);
+.native-intro-start {
+  width: 100%;
+  max-width: 22rem;
 }
 
 .native-intro-hint {
-  margin: 0;
+  margin: 0.75rem 0 0;
   font-size: 0.82rem;
   color: var(--muted);
-}
-
-.native-intro-actions {
-  width: 100%;
-  max-width: 22rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.native-intro-nav {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
+  text-align: center;
 }
 

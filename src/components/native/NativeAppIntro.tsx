@@ -1,112 +1,86 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 
-const SLIDES = [
-  {
-    title: 'أسطول المسافر',
-    body: 'منصة موحّدة لإدارة مكاتب السفريات والحجوزات من الجوال.',
-  },
-  {
-    title: 'حجوزات ومقاعد',
-    body: 'اعرض الرحلات، احجز المقاعد، واطبع التذاكر وشاركها مع العملاء.',
-  },
-  {
-    title: 'متابعة وتنسيق',
-    body: 'تتبّع الرحلات، ونسّق مع الفريق — كل شيء من تطبيق واحد.',
-  },
-] as const
+const DRAG_MAX = 72
 
 type Props = {
   onFinish: () => void
 }
 
 export function NativeAppIntro({ onFinish }: Props) {
-  const trackRef = useRef<HTMLDivElement>(null)
-  const [index, setIndex] = useState(0)
+  const [offset, setOffset] = useState({ x: 0, y: 0 })
+  const [dragging, setDragging] = useState(false)
+  const startRef = useRef({ x: 0, y: 0, ox: 0, oy: 0 })
+  const surfaceRef = useRef<HTMLDivElement>(null)
 
-  const syncIndex = useCallback(() => {
-    const el = trackRef.current
-    if (!el || !el.clientWidth) return
-    const i = Math.round(el.scrollLeft / el.clientWidth)
-    setIndex(Math.min(SLIDES.length - 1, Math.max(0, i)))
-  }, [])
+  const clamp = (v: number) => Math.max(-DRAG_MAX, Math.min(DRAG_MAX, v))
 
-  const scrollTo = (i: number) => {
-    const el = trackRef.current
-    if (!el) return
-    const next = Math.min(SLIDES.length - 1, Math.max(0, i))
-    el.scrollTo({ left: next * el.clientWidth, behavior: 'smooth' })
-    setIndex(next)
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0) return
+    setDragging(true)
+    startRef.current = {
+      x: e.clientX,
+      y: e.clientY,
+      ox: offset.x,
+      oy: offset.y,
+    }
+    surfaceRef.current?.setPointerCapture(e.pointerId)
   }
 
-  const isLast = index >= SLIDES.length - 1
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (!dragging) return
+    const dx = e.clientX - startRef.current.x
+    const dy = e.clientY - startRef.current.y
+    setOffset({
+      x: clamp(startRef.current.ox + dx),
+      y: clamp(startRef.current.oy + dy * 0.45),
+    })
+  }
+
+  const release = useCallback(() => {
+    setDragging(false)
+    setOffset({ x: 0, y: 0 })
+  }, [])
 
   return (
-    <div className="native-intro" role="dialog" aria-label="تعريف بالتطبيق">
-      <button type="button" className="native-intro-skip" onClick={onFinish}>
-        تخطّي
-      </button>
-
+    <div
+      ref={surfaceRef}
+      className="native-intro"
+      role="dialog"
+      aria-label="تعريف بالتطبيق"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={release}
+      onPointerCancel={release}
+    >
       <div
-        ref={trackRef}
-        className="native-intro-track"
-        dir="ltr"
-        onScroll={syncIndex}
-      >
-        {SLIDES.map((slide) => (
-          <section key={slide.title} className="native-intro-slide" dir="rtl">
-            <div className="native-intro-logo-wrap">
-              <img src="./app-icon.png" alt="" className="native-intro-logo" />
-            </div>
-            <h1>{slide.title}</h1>
-            <p>{slide.body}</p>
-          </section>
-        ))}
-      </div>
+        className={`native-intro-bg${dragging ? ' is-dragging' : ''}`}
+        style={{
+          transform: `translate3d(${offset.x * 1.35}px, ${offset.y * 1.35}px, 0) scale(1.08)`,
+        }}
+        aria-hidden
+      />
 
-      <div className="native-intro-footer" dir="rtl">
-        <div className="native-intro-dots" aria-hidden>
-          {SLIDES.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              className={`native-intro-dot${i === index ? ' is-active' : ''}`}
-              aria-label={`الشاشة ${i + 1}`}
-              onClick={() => scrollTo(i)}
-            />
-          ))}
+      <div className="native-intro-content" dir="rtl">
+        <button type="button" className="native-intro-skip" onClick={onFinish}>
+          تخطّي
+        </button>
+
+        <div className="native-intro-main">
+          <div className="native-intro-logo-wrap">
+            <img src="./app-icon.png" alt="" className="native-intro-logo" />
+          </div>
+          <h1>أسطول المسافر</h1>
+          <p>
+            منصة حجوزات وإدارة مكاتب السفريات — اسحب الخلفية يميناً أو يساراً ثم ابدأ
+            الاستخدام.
+          </p>
         </div>
 
-        <p className="native-intro-hint">اسحب يميناً أو يساراً للتصفّح</p>
+        <button type="button" className="btn btn-primary native-intro-start" onClick={onFinish}>
+          ابدأ الاستخدام
+        </button>
 
-        <div className="native-intro-actions">
-          {index > 0 ? (
-            <button
-              type="button"
-              className="btn btn-ghost native-intro-nav"
-              onClick={() => scrollTo(index - 1)}
-            >
-              <ChevronRight size={20} aria-hidden />
-              السابق
-            </button>
-          ) : (
-            <span />
-          )}
-          {isLast ? (
-            <button type="button" className="btn btn-primary" onClick={onFinish}>
-              ابدأ الاستخدام
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="btn btn-primary native-intro-nav"
-              onClick={() => scrollTo(index + 1)}
-            >
-              التالي
-              <ChevronLeft size={20} aria-hidden />
-            </button>
-          )}
-        </div>
+        <p className="native-intro-hint">الشاشة ثابتة — الخلفية فقط تتحرك مع السحب</p>
       </div>
     </div>
   )

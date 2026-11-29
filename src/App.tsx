@@ -16,13 +16,15 @@ import { OfficeStaffPage } from './pages/office/OfficeStaffPage'
 import { OfficePermissionsPage } from './pages/office/OfficePermissionsPage'
 import { OfficeTrackingPage } from './pages/office/OfficeTrackingPage'
 import { BrandProvider } from './context/BrandContext'
+import { NativeIntroGate } from './components/native/NativeIntroGate'
 import { renderAdminPortalRoutes } from './routes/AdminPortalRoutes'
 
 export default function App() {
   return (
     <BrandProvider>
       <AppProvider>
-        <BrowserRouter>
+        <NativeIntroGate>
+          <BrowserRouter>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/track/:token" element={<PublicTripTrackPage />} />
@@ -80,7 +82,8 @@ export default function App() {
 
             <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
-        </BrowserRouter>
+          </BrowserRouter>
+        </NativeIntroGate>
       </AppProvider>
     </BrandProvider>
   )

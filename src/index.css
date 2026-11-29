@@ -2573,3 +2573,132 @@ code {
   background: color-mix(in srgb, var(--paper) 92%, transparent);
 }
 
+/* ——— تعريف التطبيق (جوال / Capacitor) ——— */
+.native-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper, #f9eee1);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+.native-intro-skip {
+  align-self: flex-end;
+  margin: 0.75rem 1rem 0;
+  padding: 0.4rem 0.75rem;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.native-intro-track {
+  flex: 1;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.native-intro-track::-webkit-scrollbar {
+  display: none;
+}
+
+.native-intro-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.5rem 2rem 1rem;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.native-intro-logo-wrap {
+  width: 7.5rem;
+  height: 7.5rem;
+  border-radius: 1.35rem;
+  overflow: hidden;
+  box-shadow: 0 12px 40px color-mix(in srgb, var(--ink, #0f3d4c) 18%, transparent);
+}
+
+.native-intro-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.native-intro-slide h1 {
+  margin: 0;
+  font-size: 1.45rem;
+  color: var(--ink);
+}
+
+.native-intro-slide p {
+  margin: 0;
+  max-width: 22rem;
+  line-height: 1.65;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.native-intro-footer {
+  padding: 0 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.native-intro-dots {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.native-intro-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+  cursor: pointer;
+  transition: width 0.2s, background 0.2s;
+}
+
+.native-intro-dot.is-active {
+  width: 1.35rem;
+  background: var(--teal, #0f3d4c);
+}
+
+.native-intro-hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.native-intro-actions {
+  width: 100%;
+  max-width: 22rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.native-intro-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+

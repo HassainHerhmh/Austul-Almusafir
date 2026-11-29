@@ -1,9 +1,16 @@
 import { X } from 'lucide-react'
 import { useEffect, useMemo, useState, type MouseEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-type OpenTab = { path: string; label: string }
+import {
+  isShellPath,
+  loadOpenTabs,
+  normalizeShellPath,
+  OPEN_TABS_STORAGE_KEY,
+  tabsScope,
+  type OpenTab,
+} from '../utils/shellOpenTabs'
 
-const STORAGE_KEY = 'austul-open-tabs'
+const STORAGE_KEY = OPEN_TABS_STORAGE_KEY
 
 const ROUTE_LABELS: { path: string; label: string; end?: boolean }[] = [
   { path: '/admin', label: 'لوحة التحكم', end: true },
@@ -64,27 +71,10 @@ const ROUTE_LABELS: { path: string; label: string; end?: boolean }[] = [
   { path: '/branch/statement', label: 'كشف ذمة الفرع' },
 ]
 
-function normalizePath(path: string) {
-  if (!path) return '/'
-  const cleaned = path.split('?')[0].split('#')[0]
-  if (cleaned.length > 1 && cleaned.endsWith('/')) return cleaned.slice(0, -1)
-  return cleaned || '/'
-}
+const normalizePath = normalizeShellPath
 
 function labelLookupPath(path: string) {
   return path.startsWith('/branch') ? path.replace(/^\/branch/, '/admin') : path
-}
-
-function isShellPath(path: string) {
-  return (
-    path.startsWith('/admin') || path.startsWith('/office') || path.startsWith('/branch')
-  )
-}
-
-function tabsScope(path: string) {
-  if (path.startsWith('/office')) return 'office'
-  if (path.startsWith('/branch')) return 'branch'
-  return 'admin'
 }
 
 function labelForPath(path: string) {
@@ -112,20 +102,6 @@ function homeForPath(path: string) {
   return '/admin'
 }
 
-function loadTabs(scope: string): OpenTab[] {
-  try {
-    const raw = sessionStorage.getItem(`${STORAGE_KEY}:${scope}`)
-    if (!raw) return []
-    const parsed = JSON.parse(raw) as OpenTab[]
-    if (!Array.isArray(parsed)) return []
-    return parsed
-      .filter((t) => t && typeof t.path === 'string' && typeof t.label === 'string')
-      .map((t) => ({ path: normalizePath(t.path), label: t.label }))
-  } catch {
-    return []
-  }
-}
-
 function saveTabs(scope: string, tabs: OpenTab[]) {
   try {
     sessionStorage.setItem(`${STORAGE_KEY}:${scope}`, JSON.stringify(tabs))
@@ -141,11 +117,11 @@ export function OpenTabsBar() {
   const scope = tabsScope(activePath)
   const home = homeForPath(activePath)
 
-  const [tabs, setTabs] = useState<OpenTab[]>(() => loadTabs(scope))
+  const [tabs, setTabs] = useState<OpenTab[]>(() => loadOpenTabs(scope))
 
   // عند تبديل نطاق admin/office أعد التحميل من التخزين
   useEffect(() => {
-    setTabs(loadTabs(scope))
+    setTabs(loadOpenTabs(scope))
   }, [scope])
 
   useEffect(() => {

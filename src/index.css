@@ -109,6 +109,29 @@ html {
   text-size-adjust: 100%;
 }
 
+/* iOS (Capacitor فقط): المحتوى ينسحب مع الإصبع — لا يُطبَّق على Android */
+html.capacitor-ios .app-shell {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+
+html.capacitor-ios .main-column {
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+html.capacitor-ios .main.app-main-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: auto;
+  touch-action: pan-y;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -2187,14 +2210,10 @@ code {
     flex: 1 1 auto;
   }
 
-  /* جداول: تمرير أفقي بدل ضغط النصوص */
+  /* جداول: تمرير أفقي داخل الجدول فقط — الصفحة نفسها تسحب للقراءة عمودياً */
   .table-wrap,
   .data-table-wrap,
-  .overflow-x-auto,
-  .card,
-  .panel,
-  .main > section,
-  .main > div {
+  .overflow-x-auto {
     max-width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -2573,125 +2592,4 @@ code {
   background: color-mix(in srgb, var(--paper) 92%, transparent);
 }
 
-/* ——— شاشة تعريف ثابتة (جوال) — الخلفية تتحرك بالسحب ——— */
-.native-intro {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  overflow: hidden;
-  touch-action: none;
-  background: var(--paper, #f9eee1);
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
-    env(safe-area-inset-left);
-}
-
-.native-intro-bg {
-  position: absolute;
-  inset: -18%;
-  background:
-    radial-gradient(ellipse 85% 55% at 18% 22%, color-mix(in srgb, #c9a227 35%, transparent), transparent),
-    radial-gradient(ellipse 70% 50% at 82% 78%, color-mix(in srgb, #0f3d4c 22%, transparent), transparent),
-  linear-gradient(145deg, #f9eee1 0%, #f3e4d0 45%, #e8f0ee 100%);
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-
-.native-intro-bg.is-dragging {
-  transition: none;
-}
-
-.native-intro-bg::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0.35;
-  background-image: repeating-linear-gradient(
-    -18deg,
-    transparent,
-    transparent 28px,
-    color-mix(in srgb, var(--ink) 6%, transparent) 28px,
-    color-mix(in srgb, var(--ink) 6%, transparent) 29px
-  );
-}
-
-.native-intro-content {
-  position: relative;
-  z-index: 1;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.5rem 1.25rem 1.75rem;
-  box-sizing: border-box;
-}
-
-.native-intro-skip {
-  align-self: flex-end;
-  margin-top: 0.35rem;
-  padding: 0.4rem 0.75rem;
-  border: none;
-  background: color-mix(in srgb, var(--paper) 75%, transparent);
-  color: var(--muted);
-  font-size: 0.95rem;
-  border-radius: var(--radius, 0.5rem);
-  cursor: pointer;
-}
-
-.native-intro-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  text-align: center;
-  padding: 0 0.5rem;
-  pointer-events: none;
-}
-
-.native-intro-main .native-intro-logo-wrap {
-  pointer-events: auto;
-}
-
-.native-intro-logo-wrap {
-  width: 7.5rem;
-  height: 7.5rem;
-  border-radius: 1.35rem;
-  overflow: hidden;
-  box-shadow: 0 12px 40px color-mix(in srgb, var(--ink, #0f3d4c) 18%, transparent);
-}
-
-.native-intro-logo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.native-intro-main h1 {
-  margin: 0;
-  font-size: 1.45rem;
-  color: var(--ink);
-}
-
-.native-intro-main p {
-  margin: 0;
-  max-width: 22rem;
-  line-height: 1.65;
-  color: var(--muted);
-  font-size: 1rem;
-}
-
-.native-intro-start {
-  width: 100%;
-  max-width: 22rem;
-}
-
-.native-intro-hint {
-  margin: 0.75rem 0 0;
-  font-size: 0.82rem;
-  color: var(--muted);
-  text-align: center;
-}
 

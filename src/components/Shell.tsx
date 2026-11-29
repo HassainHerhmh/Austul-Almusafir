@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Capacitor } from '@capacitor/core'
+import { useEffect, useRef, useState } from 'react'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { isShellPath, loadOpenTabs, normalizeShellPath, tabsScope } from '../utils/shellOpenTabs'
 import { AppNavLink } from './InAppNavLink'
 import {
   Bus,
@@ -140,6 +142,10 @@ export function Shell() {
     }
   })
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const mainRef = useRef<HTMLElement>(null)
+  const touchRef = useRef<{ x: number; y: number; scrollTop: number } | null>(null)
 
   useEffect(() => {
     try {
@@ -173,6 +179,53 @@ export function Shell() {
   void state.bookings
 
   const closeMobileNav = () => setMobileNavOpen(false)
+  const iosShell =
+    typeof window !== 'undefined' &&
+    Capacitor.isNativePlatform() &&
+    Capacitor.getPlatform() === 'ios'
+
+  const onMainTouchStart = (e: React.TouchEvent) => {
+    if (!iosShell) return
+    const t = e.touches[0]
+    if (!t) return
+    touchRef.current = {
+      x: t.clientX,
+      y: t.clientY,
+      scrollTop: mainRef.current?.scrollTop ?? 0,
+    }
+  }
+
+  const onMainTouchEnd = (e: React.TouchEvent) => {
+    if (!iosShell) return
+    const start = touchRef.current
+    touchRef.current = null
+    const t = e.changedTouches[0]
+    if (!start || !t) return
+
+    const dx = t.clientX - start.x
+    const dy = t.clientY - start.y
+  const scrolled =
+      Math.abs((mainRef.current?.scrollTop ?? 0) - start.scrollTop) > 8
+
+    if (scrolled || Math.abs(dx) < 72 || Math.abs(dx) < Math.abs(dy) * 1.15) return
+
+    const activePath = normalizeShellPath(location.pathname)
+    if (!isShellPath(activePath)) return
+    const scope = tabsScope(activePath)
+    const tabs = loadOpenTabs(scope)
+    if (tabs.length < 2) return
+
+    let paths = tabs.map((tab) => tab.path)
+    if (!paths.includes(activePath)) paths = [...paths, activePath]
+
+    const idx = paths.indexOf(activePath)
+    if (idx < 0) return
+
+    // سحب لليمين = الصفحة السابقة | لليسار = التالية (مثل تقليب الصفحات)
+    const nextIdx = dx > 0 ? idx - 1 : idx + 1
+    if (nextIdx < 0 || nextIdx >= paths.length) return
+    navigate(paths[nextIdx]!)
+  }
 
   return (
     <div
@@ -273,7 +326,12 @@ export function Shell() {
           />
           <OpenTabsBar />
         </div>
-        <main className="main">
+        <main
+          ref={mainRef}
+          className={`main${iosShell ? ' app-main-scroll' : ''}`}
+          onTouchStart={onMainTouchStart}
+          onTouchEnd={onMainTouchEnd}
+        >
           <Outlet />
         </main>
       </div>

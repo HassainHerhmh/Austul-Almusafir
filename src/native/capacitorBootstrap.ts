@@ -21,6 +21,10 @@ function isExternalHttpUrl(href: string): boolean {
 export async function initNativeShell() {
   if (!Capacitor.isNativePlatform()) return
 
+  if (Capacitor.getPlatform() === 'ios') {
+    document.documentElement.classList.add('capacitor-ios')
+  }
+
   try {
     await StatusBar.setStyle({ style: Style.Dark })
     await StatusBar.setBackgroundColor({ color: '#0f3d4c' })

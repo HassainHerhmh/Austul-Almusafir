@@ -113,6 +113,11 @@ workflows:
         notify:
           success: true
           failure: true
+      # يرفع App.ipa إلى App Store Connect (نفس مفاتيح ostool_apple) — يظهر في TestFlight بعد معالجة Apple
+      app_store_connect:
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
 
   ostool-platform-ios-adhoc:
     name: أسطول المسافر — iOS (اختبار Ad Hoc)
